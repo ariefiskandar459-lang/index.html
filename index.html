@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selamat Ulang Tahun, Cayang!</title>
+    <!-- Muat turun Tailwind CSS untuk gaya -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Muat turun Tone.js untuk kesan bunyi -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    <style>
+        /* Gaya tersuai dan fon */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Pacifico&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Latar belakang lembut */
+            background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .pacifico-font {
+            font-family: 'Pacifico', cursive;
+        }
+        .card-bg {
+            background-color: #ffffff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 1s ease-out;
+            max-width: 500px;
+            width: 100%;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .heart-icon {
+            display: inline-block;
+            animation: pulse 1.5s infinite alternate;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+        .reveal-text {
+            animation: slideIn 0.8s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        @keyframes slideIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Butang gradient berwarna merah jambu */
+        .btn-gradient {
+            background-image: linear-gradient(45deg, #ff69b4, #ffb6c1);
+            transition: all 0.3s ease;
+        }
+        .btn-gradient:hover {
+            box-shadow: 0 4px 15px rgba(255, 105, 180, 0.6);
+            transform: translateY(-2px);
+        }
+        .hidden-gift {
+            animation: popIn 0.5s ease-out;
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        /* Konfeti */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: transparent;
+            opacity: 0;
+            animation: fall 3s infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="w-full max-w-lg">
+        <!-- Kandungan akan dijana di sini -->
+    </div>
+
+    <script>
+        // Pengurusan State
+        let currentStage = 0; // 0: Muka Depan, 1: Mesej Utama, 2: Mesej Hadiah
+        const synth = new Tone.Synth().toDestination();
+
+        // Fungsi Konfeti
+        const colors = ['#f44336', '#e91e63', '#9c27b0', '#ffc107', '#ff9800', '#ff5722', '#673ab7', '#2196f3'];
+        const randomRange = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+        const launchConfetti = () => {
+            const confettiCount = 50;
+            const fragment = document.createDocumentFragment();
+            for (let i = 0; i < confettiCount; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece fixed top-[-10px]';
+                const x = randomRange(0, window.innerWidth);
+                const color = colors[randomRange(0, colors.length - 1)];
+                const size = randomRange(5, 15);
+                const duration = randomRange(2, 5);
+                const delay = randomRange(0, 2000) / 1000;
+
+                piece.style.left = `${x}px`;
+                piece.style.width = `${size}px`;
+                piece.style.height = `${size}px`;
+                piece.style.animationDuration = `${duration}s`;
+                piece.style.animationDelay = `${delay}s`;
+                piece.style.backgroundColor = color;
+
+                if (Math.random() < 0.5) {
+                    piece.style.borderRadius = '50%'; // Bulatan
+                } else {
+                    piece.style.borderRadius = '2px'; // Segi empat
+                }
+                fragment.appendChild(piece);
+            }
+            document.body.appendChild(fragment);
+            setTimeout(() => {
+                document.querySelectorAll('.confetti-piece').forEach(p => p.remove());
+            }, 5000);
+        };
+
+        // Fungsi Bunyi
+        function playSweetNote() {
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                // Mainkan kord C Major (Do Mi Sol)
+                synth.triggerAttackRelease("C4", "8n");
+                synth.triggerAttackRelease("E4", "8n", "+0.25");
+                synth.triggerAttackRelease("G4", "8n", "+0.5");
+            } catch (error) {
+                console.error("Audio error:", error);
+            }
+        }
+
+        // Tindakan Apabila Butang Tekan Untuk Buka diklik
+        function startCelebration() {
+            playSweetNote();
+            launchConfetti();
+            currentStage = 1;
+            render();
+        }
+
+        // Tindakan Apabila Butang Buka Mesej Khas diklik
+        function openGift() {
+            playSweetNote();
+            currentStage = 2;
+            render();
+            const giftMsg = document.getElementById('gift-message');
+            if(giftMsg) giftMsg.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Fungsi Render (untuk memaparkan kandungan)
+        function render() {
+            const app = document.getElementById('app');
+            let content = '';
+
+            if (currentStage === 0) {
+                // Skrin Muka Depan
+                content = `
+                    <div class="card-bg p-8 rounded-3xl text-center flex flex-col justify-center items-center min-h-[400px] shadow-xl">
+                        <h1 class="pacifico-font text-5xl text-pink-500 mb-4 heart-icon">Cayang Ayie!</h1>
+                        <p class="text-xl text-gray-700 mb-8">Ayie ada kejutan kecil untuk U!</p>
+                        <button onclick="startCelebration()" class="btn-gradient text-white font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all">
+                            TEKAN UNTUK BUKA
+                            <span class="ml-2">🎂</span>
+                        </button>
+                    </div>
+                `;
+            } else {
+                // Skrin Mesej Utama dan Mesej Hadiah
+                content = `
+                    <div id="message-content" class="card-bg p-6 sm:p-8 rounded-3xl shadow-xl w-full">
+                        <div class="text-center mb-6 border-b-2 border-pink-100 pb-4">
+                            <h2 class="pacifico-font text-4xl text-pink-600 mb-2 reveal-text" style="animation-delay: 0.1s;">
+                                Selamat Ulang Tahun Ke-21!
+                            </h2>
+                            <p class="text-lg font-semibold text-gray-700 reveal-text" style="animation-delay: 0.3s;">
+                                Dari Ayie, dengan Penuh Kasih Sayang
+                            </p>
+                        </div>
+
+                        <!-- Badan Mesej Utama -->
+                        <div class="space-y-4 text-gray-800 text-base sm:text-lg">
+                            <p class="reveal-text" style="animation-delay: 0.5s;">
+                                Happy Birthday, my love! Every day spent with you is the greatest gift. You are my everything, and I cherish every moment. I love you, bebeh!
+                            </p>
+                            <p class="reveal-text text-xl font-bold text-pink-600" style="animation-delay: 0.7s;">
+                                Yeayy Cayang dah masuk 21 tahun!
+                            </p>
+                            <p class="reveal-text" style="animation-delay: 0.9s;">
+                                Ayie sentiasa doakan semoga Cayang dimurahkan rezeki melimpah ruah, diberikan kesihatan yang baik, dan sentiasa bahagia dunia akhirat. Semoga tahun ini membawa sejuta kebaikan untuk Cayang!
+                            </p>
+
+                            <!-- Butang Untuk Mendedahkan Mesej Maaf/Hadiah -->
+                            <div class="text-center pt-8">
+                                <button id="gift-button" onclick="openGift()" class="btn-gradient text-white font-bold py-3 px-6 rounded-xl shadow-md hover:shadow-lg transition-all ${currentStage === 2 ? 'opacity-50 cursor-not-allowed' : ''}" ${currentStage === 2 ? 'disabled' : ''}>
+                                    ${currentStage === 2 ? 'MAAF DIBACA! 🥰' : 'Buka Mesej Khas (Maaf)'}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Bahagian 2: Mesej Hadiah (Terbuka/Tersorok) -->
+                        <div id="gift-message" class="mt-8 pt-6 border-t border-pink-200 text-center hidden-gift ${currentStage === 2 ? 'block' : 'hidden'}">
+                            <p class="text-xl text-pink-500 font-bold mb-3">
+                                <span class="heart-icon">💌</span> Mesej Ikhlas dari Ayie <span class="heart-icon">💌</span>
+                            </p>
+                            <p class="text-lg italic text-gray-700 font-semibold">
+                                "Ayie minta maaf sangat sebab Ayie tak dapat bagi hadiah untuk Cayang kali ni..."
+                            </p>
+                            <p class="text-2xl font-black mt-4 text-pink-700">
+                                "...Hadiah Ayie tak penting, yang penting Ayie **selalu ada** untuk Cayang."
+                            </p>
+                        </div>
+
+                        <p class="text-center text-3xl font-bold mt-10 text-pink-700 pacifico-font reveal-text" style="animation-delay: 1.1s;">
+                            Ayie sayang Cayang sangat-sangat!
+                        </p>
+                    </div>
+                `;
+            }
+
+            app.innerHTML = content;
+        }
+
+        // Render awal semasa laman dimuatkan
+        window.onload = function() {
+            render();
+        };
+
+    </script>
+</body>
+</html>
+
